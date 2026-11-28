@@ -4,6 +4,7 @@ import {
   Award,
   Bell,
   BookOpen,
+  BookOpenCheck,
   Briefcase,
   ChevronUp,
   CreditCard,
@@ -129,6 +130,7 @@ function getAdminGroups(isSuperAdmin: boolean): NavGroup[] {
       label: "Academics",
       items: [
         { title: "Courses", url: "/dashboard/admin/courses", icon: BookOpen },
+        { title: "Course Content", url: "/dashboard/admin/course-content", icon: BookOpenCheck },
         { title: "Batches", url: "/dashboard/admin/batch", icon: Layers },
         { title: "Enrollment Perks", url: "/dashboard/admin/perks", icon: Gift },
         { title: "Recordings", url: "/dashboard/admin/recordings", icon: Video },
