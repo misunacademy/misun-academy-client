@@ -32,6 +32,10 @@ export default function AdminCourses() {
     router.push(`/dashboard/admin/courses/${course._id}`);
   };
 
+  const handleManageContent = (course: Course) => {
+    router.push(`/dashboard/admin/course-content?courseId=${course._id}`);
+  };
+
   const handleDeleteCourse = async () => {
     if (!courseToDelete) return;
     setIsDeleting(true);
@@ -61,7 +65,7 @@ export default function AdminCourses() {
           <CourseStats />
 
 
-          <CoursesTable courses={courses} onEditCourse={handleEditCourse} onDeleteCourse={(id) => { if (id) setCourseToDelete(String(id)); }} />
+          <CoursesTable courses={courses} onEditCourse={handleEditCourse} onManageContent={handleManageContent} onDeleteCourse={(id) => { if (id) setCourseToDelete(String(id)); }} />
         </>
       }
     />

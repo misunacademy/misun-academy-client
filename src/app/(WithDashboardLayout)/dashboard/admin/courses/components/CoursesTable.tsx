@@ -4,7 +4,7 @@ import { useMemo, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Edit, Trash2 } from "lucide-react";
+import { BookOpenCheck, Edit, Trash2 } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
 import {
   AlertDialog,
@@ -21,10 +21,11 @@ import { Course } from "@/types/common";
 interface CoursesTableProps {
   courses: Course[];
   onEditCourse: (course: Course) => void;
+  onManageContent?: (course: Course) => void;
   onDeleteCourse?: (courseId: string | number | undefined) => void;
 }
 
-export function CoursesTable({ courses, onEditCourse, onDeleteCourse }: CoursesTableProps) {
+export function CoursesTable({ courses, onEditCourse, onManageContent, onDeleteCourse }: CoursesTableProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
 
@@ -66,6 +67,16 @@ export function CoursesTable({ courses, onEditCourse, onDeleteCourse }: CoursesT
       header: "Actions",
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
+          {onManageContent && (
+            <Button
+              variant="ghost"
+              size="sm"
+              title="Manage content"
+              onClick={() => onManageContent(row.original)}
+            >
+              <BookOpenCheck className="h-4 w-4" />
+            </Button>
+          )}
           <Button variant="ghost" size="sm" onClick={() => onEditCourse(row.original)}>
             <Edit className="h-4 w-4" />
           </Button>
@@ -75,7 +86,7 @@ export function CoursesTable({ courses, onEditCourse, onDeleteCourse }: CoursesT
         </div>
       ),
     },
-  ], [onEditCourse, openDeleteDialog]);
+  ], [onEditCourse, onManageContent, openDeleteDialog]);
 
   return (
     <>

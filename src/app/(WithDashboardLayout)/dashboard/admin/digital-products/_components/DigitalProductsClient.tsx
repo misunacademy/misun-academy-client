@@ -36,12 +36,14 @@ import {
 import { DigitalProductModal } from './DigitalProductModal';
 
 const PAGE_SIZE = 10;
+const REORDER_ALL_LIMIT = 500;
 
 export function DigitalProductsClient() {
     const [search, setSearch] = useState('');
     const [softwareFilter, setSoftwareFilter] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
     const [page, setPage] = useState(1);
+    const [isReorderAllMode, setIsReorderAllMode] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState<DigitalProduct | null>(null);
     // In-progress drag order. Stores ids only, so every rendered row still uses
@@ -51,25 +53,34 @@ export function DigitalProductsClient() {
     const draftKeyRef = useRef('');
     const dragIndexRef = useRef<number | null>(null);
 
-    const { data, isLoading, refetch } = useGetAdminDigitalProductsQuery({
-        search: search || undefined,
-        software: softwareFilter || undefined,
-        status: statusFilter || undefined,
-        page,
-        limit: PAGE_SIZE,
-    });
+    const { data, isLoading, refetch } = useGetAdminDigitalProductsQuery(
+        isReorderAllMode
+            ? { page: 1, limit: REORDER_ALL_LIMIT }
+            : {
+                  search: search || undefined,
+                  software: softwareFilter || undefined,
+                  status: statusFilter || undefined,
+                  page,
+                  limit: PAGE_SIZE,
+              }
+    );
 
     const [updateProduct] = useUpdateAdminDigitalProductMutation();
     const [deleteProduct, { isLoading: isDeleting }] = useDeleteAdminDigitalProductMutation();
     const [reorderProducts] = useReorderAdminDigitalProductsMutation();
 
     const products = data?.data ?? [];
-    const isFilterActive = Boolean(search.trim() || softwareFilter || statusFilter);
+    const isFilterActive = !isReorderAllMode && Boolean(search.trim() || softwareFilter || statusFilter);
     const productsKey = products.map((p) => p._id).join(',');
     const total = data?.meta?.total ?? 0;
     const totalPages = Math.max(1, data?.meta?.totalPage ?? 1);
     const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
     const rangeEnd = Math.min(page * PAGE_SIZE, total);
+
+    const toggleReorderAllMode = () => {
+        setDraftOrder(null);
+        setIsReorderAllMode((prev) => !prev);
+    };
 
     const productById = new Map(products.map((p) => [p._id, p] as const));
     const displayProducts =
@@ -117,7 +128,9 @@ export function DigitalProductsClient() {
         const items = currentIds.map((id, index) => ({ id, sortOrder: index }));
 
         try {
-            await reorderProducts({ items, page, limit: PAGE_SIZE }).unwrap();
+            await reorderProducts(
+                isReorderAllMode ? { items } : { items, page, limit: PAGE_SIZE }
+            ).unwrap();
             toast.success('Product order updated successfully');
         } catch (err) {
             toast.error(getApiErrorMessage(err, 'Failed to update product order'));
@@ -178,12 +191,26 @@ export function DigitalProductsClient() {
             }
             subheading="Manage shortcut scripts, instruction guides, pricing, and downloadable assets sold through the storefront."
             buttons={
-                <Button
-                    onClick={handleOpenCreate}
-                    className="flex items-center gap-2 bg-[#ffd60a] font-bold text-black transition hover:bg-[#ffd60a]/90 shadow-sm"
-                >
-                    <Plus className="h-4 w-4" /> Add New Product
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        variant={isReorderAllMode ? 'default' : 'outline'}
+                        onClick={toggleReorderAllMode}
+                        className={
+                            isReorderAllMode
+                                ? 'flex items-center gap-2 bg-gray-900 font-bold text-white hover:bg-gray-800 shadow-sm'
+                                : 'flex items-center gap-2 border-gray-300 bg-white font-semibold text-gray-800 hover:bg-gray-50 shadow-sm'
+                        }
+                    >
+                        <ArrowUpDown className="h-4 w-4" />
+                        {isReorderAllMode ? 'Done Reordering' : 'Reorder All Pages'}
+                    </Button>
+                    <Button
+                        onClick={handleOpenCreate}
+                        className="flex items-center gap-2 bg-[#ffd60a] font-bold text-black transition hover:bg-[#ffd60a]/90 shadow-sm"
+                    >
+                        <Plus className="h-4 w-4" /> Add New Product
+                    </Button>
+                </div>
             }
             content={
                 <div className="space-y-6">
@@ -195,21 +222,23 @@ export function DigitalProductsClient() {
                                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                                     <Input
                                         value={search}
+                                        disabled={isReorderAllMode}
                                         onChange={(e) => {
                                             setSearch(e.target.value);
                                             setPage(1);
                                         }}
                                         placeholder="Search products by title or slug..."
-                                        className="bg-gray-50/50 border-gray-200 pl-9 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white"
+                                        className="bg-gray-50/50 border-gray-200 pl-9 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white disabled:opacity-50"
                                     />
                                 </div>
                                 <select
                                     value={softwareFilter}
+                                    disabled={isReorderAllMode}
                                     onChange={(e) => {
                                         setSoftwareFilter(e.target.value);
                                         setPage(1);
                                     }}
-                                    className="rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                                    className="rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                                 >
                                     <option value="">All Software</option>
                                     <option value="photoshop">Photoshop</option>
@@ -219,27 +248,36 @@ export function DigitalProductsClient() {
                                 </select>
                                 <select
                                     value={statusFilter}
+                                    disabled={isReorderAllMode}
                                     onChange={(e) => {
                                         setStatusFilter(e.target.value);
                                         setPage(1);
                                     }}
-                                    className="rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                                    className="rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                                 >
                                     <option value="">All Statuses</option>
                                     <option value="published">Published</option>
                                     <option value="draft">Draft</option>
                                 </select>
                             </div>
-                            <p
-                                className={`mt-3 flex items-center gap-1.5 text-[11px] font-medium ${
-                                    isFilterActive ? 'text-amber-700' : 'text-gray-500'
+                            <div
+                                className={`mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium ${
+                                    isReorderAllMode
+                                        ? 'text-emerald-700'
+                                        : isFilterActive
+                                          ? 'text-amber-700'
+                                          : 'text-gray-500'
                                 }`}
                             >
-                                <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
-                                {isFilterActive
-                                    ? 'Drag & drop ordering is paused while filters are active. Clear the filters to rearrange products.'
-                                    : `Drag the handle on the left of any row to change the order (within the current page). Changes save automatically.`}
-                            </p>
+                                <p className="flex items-center gap-1.5">
+                                    <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
+                                    {isReorderAllMode
+                                        ? `Global Reorder Mode active — showing all ${total} products. Drag any row (e.g. from Page 2 or 3) to the top. Changes save automatically.`
+                                        : isFilterActive
+                                          ? 'Drag & drop ordering is paused while filters are active. Clear the filters to rearrange products.'
+                                          : 'Drag the handle on the left to reorder within this page, or use "Reorder All Pages" to move products across pages.'}
+                                </p>
+                            </div>
                         </CardContent>
                     </Card>
 
@@ -294,20 +332,27 @@ export function DigitalProductsClient() {
                                                     }`}
                                                 >
                                                     <td className="px-3 py-4 align-middle">
-                                                        <span
-                                                            title={
-                                                                isFilterActive
-                                                                    ? 'Clear filters to reorder'
-                                                                    : 'Drag to reorder'
-                                                            }
-                                                            className={`inline-flex h-8 w-8 items-center justify-center rounded-md ${
-                                                                isFilterActive
-                                                                    ? 'cursor-not-allowed text-gray-300'
-                                                                    : 'cursor-grab text-gray-400 hover:bg-gray-100 hover:text-gray-700 active:cursor-grabbing'
-                                                            }`}
-                                                        >
-                                                            <GripVertical className="h-4 w-4" />
-                                                        </span>
+                                                        <div className="flex items-center gap-1.5">
+                                                            <span
+                                                                title={
+                                                                    isFilterActive
+                                                                        ? 'Clear filters to reorder'
+                                                                        : 'Drag to reorder'
+                                                                }
+                                                                className={`inline-flex h-8 w-8 items-center justify-center rounded-md ${
+                                                                    isFilterActive
+                                                                        ? 'cursor-not-allowed text-gray-300'
+                                                                        : 'cursor-grab text-gray-400 hover:bg-gray-100 hover:text-gray-700 active:cursor-grabbing'
+                                                                }`}
+                                                            >
+                                                                <GripVertical className="h-4 w-4" />
+                                                            </span>
+                                                            {isReorderAllMode && (
+                                                                <span className="min-w-[24px] font-mono text-[11px] font-semibold text-gray-400">
+                                                                    #{index + 1}
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <div>
@@ -462,37 +507,59 @@ export function DigitalProductsClient() {
                             </table>
                         </div>
 
-                        {/* Server-side pagination */}
-                        <div className="flex flex-col gap-2 border-t border-gray-200 bg-gray-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-xs font-medium text-gray-600">
-                                {total === 0
-                                    ? 'No products to show'
-                                    : `Showing ${rangeStart}–${rangeEnd} of ${total} product${total === 1 ? '' : 's'}`}
-                            </p>
-                            <div className="flex items-center gap-2">
+                        {/* Server-side pagination (hidden in Reorder All mode) */}
+                        {!isReorderAllMode ? (
+                            <div className="flex flex-col gap-2 border-t border-gray-200 bg-gray-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                                <p className="text-xs font-medium text-gray-600">
+                                    {total === 0
+                                        ? 'No products to show'
+                                        : `Showing ${rangeStart}–${rangeEnd} of ${total} product${total === 1 ? '' : 's'}`}
+                                </p>
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => {
+                                            setDraftOrder(null);
+                                            setPage((prev) => Math.max(1, prev - 1));
+                                        }}
+                                        disabled={page <= 1 || isLoading}
+                                        className="h-8 gap-1 border-gray-300 text-xs"
+                                    >
+                                        <ChevronLeft className="h-3.5 w-3.5" /> Previous
+                                    </Button>
+                                    <span className="min-w-[90px] text-center text-xs font-semibold text-gray-700">
+                                        Page {page} of {totalPages}
+                                    </span>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => {
+                                            setDraftOrder(null);
+                                            setPage((prev) => Math.min(totalPages, prev + 1));
+                                        }}
+                                        disabled={page >= totalPages || isLoading}
+                                        className="h-8 gap-1 border-gray-300 text-xs"
+                                    >
+                                        Next <ChevronRight className="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex items-center justify-between border-t border-gray-200 bg-emerald-50/50 px-4 py-3">
+                                <p className="text-xs font-medium text-emerald-800">
+                                    Showing all {total} product{total === 1 ? '' : 's'} for cross-page reordering
+                                </p>
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                                    disabled={page <= 1 || isLoading}
-                                    className="h-8 gap-1 border-gray-300 text-xs"
+                                    onClick={toggleReorderAllMode}
+                                    className="h-8 border-emerald-300 bg-white text-xs font-semibold text-emerald-900 hover:bg-emerald-50"
                                 >
-                                    <ChevronLeft className="h-3.5 w-3.5" /> Previous
-                                </Button>
-                                <span className="min-w-[90px] text-center text-xs font-semibold text-gray-700">
-                                    Page {page} of {totalPages}
-                                </span>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-                                    disabled={page >= totalPages || isLoading}
-                                    className="h-8 gap-1 border-gray-300 text-xs"
-                                >
-                                    Next <ChevronRight className="h-3.5 w-3.5" />
+                                    Back to Paginated View
                                 </Button>
                             </div>
-                        </div>
+                        )}
                     </Card>
 
                     {/* Create/Edit Modal */}

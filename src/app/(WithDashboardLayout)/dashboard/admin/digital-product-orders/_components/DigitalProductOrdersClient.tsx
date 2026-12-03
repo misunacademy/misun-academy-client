@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
 import {
     Search,
     CheckCircle2,
@@ -10,6 +11,10 @@ import {
     IndianRupee,
     ShoppingCart,
     AlertCircle,
+    ChevronLeft,
+    ChevronRight,
+    Download,
+    Loader2,
 } from 'lucide-react';
 import DashboardPageContainer from '@/components/layout/DashboardPageContainer';
 import { Button } from '@/components/ui/button';
@@ -23,19 +28,74 @@ import {
 } from '@/redux/api/digitalProductApi';
 import { DigitalOrderReviewDialog } from './DigitalOrderReviewDialog';
 
+const PAGE_SIZE = 10;
+
 export function DigitalProductOrdersClient() {
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<string>('');
     const [reviewOrder, setReviewOrder] = useState<DigitalProductOrder | null>(null);
+    const [page, setPage] = useState(1);
+    const [isExporting, setIsExporting] = useState(false);
 
     const { data: statsData } = useGetAdminDigitalOrdersStatsQuery();
     const { data, isLoading, refetch } = useGetAdminDigitalOrdersQuery({
         search: search || undefined,
         status: statusFilter || undefined,
+        page,
+        limit: PAGE_SIZE,
     });
 
     const stats = statsData?.data;
     const orders = data?.data ?? [];
+    const total = data?.meta?.total ?? 0;
+    const totalPages = Math.max(1, data?.meta?.totalPage ?? 1);
+    const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+    const rangeEnd = Math.min(page * PAGE_SIZE, total);
+
+    const handleSearchChange = (value: string) => {
+        setSearch(value);
+        setPage(1);
+    };
+
+    const handleStatusChange = (value: string) => {
+        setStatusFilter(value);
+        setPage(1);
+    };
+
+    const handleExport = async () => {
+        setIsExporting(true);
+        try {
+            const baseUrl = process.env.NEXT_PUBLIC_BASE_API_URL || '/api/v1';
+            const params = new URLSearchParams();
+            if (search) params.set('search', search);
+            if (statusFilter) params.set('status', statusFilter);
+
+            const queryString = params.toString();
+            const exportUrl = `${baseUrl}/digital-products/admin/orders/export${queryString ? `?${queryString}` : ''}`;
+
+            const response = await fetch(exportUrl, {
+                credentials: 'include',
+            });
+            if (!response.ok) {
+                throw new Error('Failed to export orders');
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `digital-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            toast.success('Customer orders exported to CSV');
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : 'Failed to export orders');
+        } finally {
+            setIsExporting(false);
+        }
+    };
 
     return (
         <DashboardPageContainer
@@ -46,6 +106,21 @@ export function DigitalProductOrdersClient() {
                 </h1>
             }
             subheading="Review orders, verify Indian students' PhonePe manual transactions, and track automated SSLCommerz payments."
+            buttons={
+                <Button
+                    variant="outline"
+                    onClick={handleExport}
+                    disabled={isExporting || isLoading || total === 0}
+                    className="flex items-center gap-2 border-gray-300 bg-white font-semibold text-gray-800 hover:bg-gray-50 shadow-sm"
+                >
+                    {isExporting ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                        <Download className="h-4 w-4" />
+                    )}
+                    {isExporting ? 'Exporting...' : 'Export Customers CSV'}
+                </Button>
+            }
             content={
                 <div className="space-y-6">
                     {/* Stats Cards */}
@@ -118,7 +193,7 @@ export function DigitalProductOrdersClient() {
                                             key={tab.value}
                                             variant={statusFilter === tab.value ? 'default' : 'outline'}
                                             size="sm"
-                                            onClick={() => setStatusFilter(tab.value)}
+                                            onClick={() => handleStatusChange(tab.value)}
                                             className={`text-xs ${
                                                 statusFilter === tab.value
                                                     ? 'bg-[#ffd60a] font-bold text-black hover:bg-[#ffd60a]/90 shadow-sm'
@@ -134,8 +209,8 @@ export function DigitalProductOrdersClient() {
                                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                                     <Input
                                         value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                        placeholder="Search order #, email, or TrxID..."
+                                        onChange={(e) => handleSearchChange(e.target.value)}
+                                        placeholder="Search order #, name, email, phone, TrxID..."
                                         className="bg-gray-50/50 border-gray-200 pl-9 text-xs text-gray-900 placeholder:text-gray-400 focus:bg-white"
                                     />
                                 </div>
@@ -152,7 +227,7 @@ export function DigitalProductOrdersClient() {
                                         <th className="px-6 py-4">Order & Date</th>
                                         <th className="px-6 py-4">Customer</th>
                                         <th className="px-6 py-4">Product</th>
-                                        <th className="px-6 py-4">Payment Method</th>
+                                        <th className="px-6 py-4">Payment</th>
                                         <th className="px-6 py-4">Amount</th>
                                         <th className="px-6 py-4">TrxID / Sender</th>
                                         <th className="px-6 py-4">Status</th>
@@ -204,6 +279,11 @@ export function DigitalProductOrdersClient() {
                                                         <div className="text-xs text-gray-600 font-mono">
                                                             {o.customer?.phone}
                                                         </div>
+                                                        {o.customer?.country && (
+                                                            <div className="text-[11px] text-gray-500 mt-0.5">
+                                                                {o.customer.country}
+                                                            </div>
+                                                        )}
                                                     </td>
 
                                                     <td className="px-6 py-4">
@@ -303,6 +383,38 @@ export function DigitalProductOrdersClient() {
                                     )}
                                 </tbody>
                             </table>
+                        </div>
+
+                        {/* Server-side pagination */}
+                        <div className="flex flex-col gap-2 border-t border-gray-200 bg-gray-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-xs font-medium text-gray-600">
+                                {total === 0
+                                    ? 'No orders to show'
+                                    : `Showing ${rangeStart}–${rangeEnd} of ${total} order${total === 1 ? '' : 's'}`}
+                            </p>
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                                    disabled={page <= 1 || isLoading}
+                                    className="h-8 gap-1 border-gray-300 text-xs"
+                                >
+                                    <ChevronLeft className="h-3.5 w-3.5" /> Previous
+                                </Button>
+                                <span className="min-w-[90px] text-center text-xs font-semibold text-gray-700">
+                                    Page {page} of {totalPages}
+                                </span>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
+                                    disabled={page >= totalPages || isLoading}
+                                    className="h-8 gap-1 border-gray-300 text-xs"
+                                >
+                                    Next <ChevronRight className="h-3.5 w-3.5" />
+                                </Button>
+                            </div>
                         </div>
                     </Card>
 
