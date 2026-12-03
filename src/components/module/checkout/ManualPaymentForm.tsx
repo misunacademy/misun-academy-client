@@ -116,28 +116,47 @@ export function ManualPaymentForm({
                             <span className="font-semibold text-white/85 text-sm">{paymentInfo.recipientName}</span>
                         </div>
 
-                        <div className="flex items-center justify-between rounded-xl bg-primary/6 border border-primary/15 p-4 transition-colors hover:bg-primary/10">
-                            <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center">
-                                    <Phone className="w-4 h-4 text-primary" />
+                        <div className="rounded-xl bg-primary/6 border border-primary/15 p-4 transition-colors hover:bg-primary/10">
+                            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <div className="w-8 h-8 shrink-0 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center">
+                                        <Phone className="w-4 h-4 text-primary" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <span className="block text-white/80 font-medium text-sm">ফোন</span>
+                                        <div className="mt-0.5 flex items-center gap-2">
+                                            <span className="font-mono font-semibold text-white/85 whitespace-nowrap">{paymentInfo.phoneNumber}</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => copyToClipboard(paymentInfo.phoneNumber)}
+                                                className="relative w-7 h-7 shrink-0 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center hover:bg-primary/20 transition-colors"
+                                                title="Copy phone number"
+                                            >
+                                                {copied ? <CheckCircle className="w-3.5 h-3.5 text-primary" /> : <Copy className="w-3.5 h-3.5 text-primary/70" />}
+                                                {copied && (
+                                                    <span className="absolute -top-7 left-1/2 -translate-x-1/2 bg-surface border border-primary/25 text-primary text-[11px] rounded px-2 py-0.5 whitespace-nowrap">
+                                                        কপি হয়েছে!
+                                                    </span>
+                                                )}
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <span className="text-white/80 font-medium text-sm">ফোন</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="font-mono font-semibold text-white/85">{paymentInfo.phoneNumber}</span>
-                                <button
-                                    type="button"
-                                    onClick={() => copyToClipboard(paymentInfo.phoneNumber)}
-                                    className="relative w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center hover:bg-primary/20 transition-colors"
-                                    title="Copy phone number"
-                                >
-                                    {copied ? <CheckCircle className="w-3.5 h-3.5 text-primary" /> : <Copy className="w-3.5 h-3.5 text-primary/70" />}
-                                    {copied && (
-                                        <span className="absolute -top-7 left-1/2 -translate-x-1/2 bg-surface border border-primary/25 text-primary text-[11px] rounded px-2 py-0.5 whitespace-nowrap">
-                                            কপি হয়েছে!
-                                        </span>
-                                    )}
-                                </button>
+
+                                <div className="flex items-center gap-3 sm:shrink-0 sm:border-l sm:border-primary/15 sm:pl-4">
+                                    <div className="relative overflow-hidden rounded-lg bg-white p-1.5 shadow-sm">
+                                        <Image
+                                            src="/images/phonepeQRCODE.jpeg"
+                                            alt="PhonePe পেমেন্ট QR কোড"
+                                            width={104}
+                                            height={130}
+                                            className="h-[104px] w-auto object-contain"
+                                        />
+                                    </div>
+                                    <p className="text-[11px] leading-relaxed text-white/60 sm:max-w-[92px]">
+                                        QR স্ক্যান করেও পেমেন্ট করতে পারেন
+                                    </p>
+                                </div>
                             </div>
                         </div>
 

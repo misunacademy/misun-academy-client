@@ -430,19 +430,33 @@ export function DigitalProductCheckoutDialog({
                                 <span className="text-white/70">প্রাপকের নাম:</span>
                                 <span className="font-bold text-white">Khokon Sarkar</span>
                             </div>
-                            <div className="flex items-center justify-between border-b border-purple-500/20 pb-2">
-                                <span className="text-white/70">PhonePe নম্বর:</span>
-                                <div className="flex items-center gap-2">
-                                    <span className="font-mono text-sm font-bold text-amber-300">+91 9123944746</span>
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={copyPhonePeNumber}
-                                        className="h-7 w-7 p-0 text-white/70 hover:text-white"
-                                    >
-                                        {copiedNumber ? <CheckCircle2 className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
-                                    </Button>
+                            <div className="flex items-center justify-between gap-3 border-b border-purple-500/20 pb-3">
+                                <div className="min-w-0 space-y-1.5">
+                                    <span className="block text-white/70">PhonePe নম্বর:</span>
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-mono text-sm font-bold text-amber-300">+91 9123944746</span>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={copyPhonePeNumber}
+                                            className="h-7 w-7 p-0 text-white/70 hover:text-white"
+                                        >
+                                            {copiedNumber ? <CheckCircle2 className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+                                        </Button>
+                                    </div>
+                                    <p className="text-[11px] leading-relaxed text-white/50">
+                                        QR স্ক্যান করেও পেমেন্ট করতে পারেন
+                                    </p>
+                                </div>
+                                <div className="shrink-0 rounded-lg bg-white p-1.5 shadow-sm">
+                                    <Image
+                                        src="/images/phonepeQRCODE.jpeg"
+                                        alt="PhonePe পেমেন্ট QR কোড"
+                                        width={84}
+                                        height={105}
+                                        className="h-[84px] w-auto object-contain"
+                                    />
                                 </div>
                             </div>
                             <div className="flex items-center justify-between">
