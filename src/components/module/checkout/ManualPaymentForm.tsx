@@ -144,16 +144,16 @@ export function ManualPaymentForm({
                                 </div>
 
                                 <div className="flex items-center gap-3 sm:shrink-0 sm:border-l sm:border-primary/15 sm:pl-4">
-                                    <div className="relative overflow-hidden rounded-lg bg-white p-1.5 shadow-sm">
+                                    <div className="relative overflow-hidden rounded-lg bg-white p-3 shadow-sm">
                                         <Image
                                             src="/images/phonepeQRCODE.jpeg"
                                             alt="PhonePe পেমেন্ট QR কোড"
-                                            width={104}
-                                            height={130}
-                                            className="h-[104px] w-auto object-contain"
+                                            width={200}
+                                            height={202}
+                                            className="h-[150px] w-auto object-contain sm:h-[190px]"
                                         />
                                     </div>
-                                    <p className="text-[11px] leading-relaxed text-white/60 sm:max-w-[92px]">
+                                    <p className="text-[11px] leading-relaxed text-white/60 sm:max-w-[110px]">
                                         QR স্ক্যান করেও পেমেন্ট করতে পারেন
                                     </p>
                                 </div>

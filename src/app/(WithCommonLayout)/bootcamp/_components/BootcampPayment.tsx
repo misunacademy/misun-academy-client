@@ -67,13 +67,13 @@ export const BootcampPayment = () => {
                                     </div>
                                     <div className="flex items-center gap-3">
                                         {method.label === 'ফোনপে' && (
-                                            <div className="shrink-0 rounded-lg bg-white p-1.5">
+                                            <div className="shrink-0 rounded-lg bg-white p-3">
                                                 <Image
                                                     src="/images/phonepeQRCODE.jpeg"
                                                     alt="PhonePe পেমেন্ট QR কোড"
-                                                    width={84}
-                                                    height={105}
-                                                    className="h-[84px] w-auto object-contain"
+                                                    width={200}
+                                                    height={202}
+                                                    className="h-[140px] w-auto object-contain sm:h-[160px]"
                                                 />
                                             </div>
                                         )}
