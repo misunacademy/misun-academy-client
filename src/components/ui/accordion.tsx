@@ -28,26 +28,24 @@ const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "flex flex-1 items-center justify-between py-4 text-xl font-semibold transition-all hover:no-underline text-left data-[state=open]:text-primary",
+        "group flex flex-1 items-center justify-between py-4 text-xl font-semibold transition-all hover:no-underline text-left data-[state=open]:text-primary",
         className
       )}
       {...props}
     >
       {children}
-      {/* Icons will switch based on state */}
-      <span className="ml-2 transition-transform duration-200">
-        <AccordionPrimitive.Trigger asChild>
-          <Plus
-            strokeWidth={2}
-            className="h-5 w-5 shrink-0 text-dark transition-opacity data-[state=open]:hidden"
-          />
-        </AccordionPrimitive.Trigger>
-        <AccordionPrimitive.Trigger asChild>
-          <Minus
-            strokeWidth={3}
-            className="h-5 w-5 shrink-0 text-primary transition-opacity data-[state=closed]:hidden"
-          />
-        </AccordionPrimitive.Trigger>
+      {/* Decorative icons switch on the trigger's own data-state. They used to
+          be nested Triggers (asChild on an <svg>), which put button ARIA
+          (aria-expanded/controls) on non-interactive SVGs inside a button. */}
+      <span className="ml-2 transition-transform duration-200" aria-hidden="true">
+        <Plus
+          strokeWidth={2}
+          className="h-5 w-5 shrink-0 text-dark transition-opacity group-data-[state=open]:hidden"
+        />
+        <Minus
+          strokeWidth={3}
+          className="h-5 w-5 shrink-0 text-primary transition-opacity group-data-[state=closed]:hidden"
+        />
       </span>
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
