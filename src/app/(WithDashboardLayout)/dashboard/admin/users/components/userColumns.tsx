@@ -39,7 +39,7 @@ export function useUserColumns(
         return (
           <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8">
-              <AvatarFallback>{u.name.split(" ").map((n) => n[0]).join("")}</AvatarFallback>
+              <AvatarFallback>{(u.name ?? "?").split(" ").map((n) => n[0]).join("")}</AvatarFallback>
             </Avatar>
             <div>
               <div className="font-medium">{u.name}</div>
@@ -63,7 +63,7 @@ export function useUserColumns(
         const status = row.original.status
         return (
           <Badge variant={status === "active" ? "default" : status === "suspended" ? "secondary" : "destructive"}>
-            {status.charAt(0).toUpperCase() + status.slice(1)}
+            {status ? status.charAt(0).toUpperCase() + status.slice(1) : "Unknown"}
           </Badge>
         )
       },

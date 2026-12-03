@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Check, Copy } from 'lucide-react';
 import { FadeIn } from '@/components/ui/FadeIn';
 import { bootcamp, bootcampPaymentMethods } from './bootcampData';
@@ -51,9 +52,9 @@ export const BootcampPayment = () => {
                             {bootcampPaymentMethods.map((method) => (
                                 <li
                                     key={method.number}
-                                    className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5"
+                                    className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5"
                                 >
-                                    <div>
+                                    <div className="min-w-0">
                                         <p className="font-bangla text-sm font-bold text-[#ffd60a]">
                                             {method.label} {method.label === 'ফোনপে' && ' (PhonePe - India)'}
                                             <span className="ml-2 rounded bg-white/10 px-2 py-0.5 font-bangla text-[10px] font-semibold text-white/70">
@@ -64,18 +65,31 @@ export const BootcampPayment = () => {
                                             {method.number}
                                         </p>
                                     </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => copyNumber(method.number)}
-                                        aria-label={`${method.label} নম্বর কপি করুন`}
-                                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#ffd60a]/30 bg-[#ffd60a]/10 text-[#ffd60a] transition-colors hover:bg-[#ffd60a]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd60a]"
-                                    >
-                                        {copiedNumber === method.number ? (
-                                            <Check className="h-5 w-5" />
-                                        ) : (
-                                            <Copy className="h-5 w-5" />
+                                    <div className="flex items-center gap-3">
+                                        {method.label === 'ফোনপে' && (
+                                            <div className="shrink-0 rounded-lg bg-white p-1.5">
+                                                <Image
+                                                    src="/images/phonepeQRCODE.jpeg"
+                                                    alt="PhonePe পেমেন্ট QR কোড"
+                                                    width={84}
+                                                    height={105}
+                                                    className="h-[84px] w-auto object-contain"
+                                                />
+                                            </div>
                                         )}
-                                    </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyNumber(method.number)}
+                                            aria-label={`${method.label} নম্বর কপি করুন`}
+                                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#ffd60a]/30 bg-[#ffd60a]/10 text-[#ffd60a] transition-colors hover:bg-[#ffd60a]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd60a]"
+                                        >
+                                            {copiedNumber === method.number ? (
+                                                <Check className="h-5 w-5" />
+                                            ) : (
+                                                <Copy className="h-5 w-5" />
+                                            )}
+                                        </button>
+                                    </div>
                                 </li>
                             ))}
                         </ul>
