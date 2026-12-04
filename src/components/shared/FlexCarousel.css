@@ -8,7 +8,9 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior: contain;
+  /* No overscroll-behavior here: on an overflow:hidden box it stops a vertical
+     touch swipe from chaining to the page, so mobile users could not scroll
+     past the carousel. Horizontal wheel input is already handled in JS. */
   outline: none;
 }
 
