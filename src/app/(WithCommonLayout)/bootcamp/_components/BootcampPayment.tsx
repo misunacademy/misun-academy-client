@@ -73,6 +73,7 @@ export const BootcampPayment = () => {
                                                     alt="PhonePe পেমেন্ট QR কোড"
                                                     width={200}
                                                     height={202}
+                                                    unoptimized
                                                     className="h-[140px] w-auto object-contain sm:h-[160px]"
                                                 />
                                             </div>

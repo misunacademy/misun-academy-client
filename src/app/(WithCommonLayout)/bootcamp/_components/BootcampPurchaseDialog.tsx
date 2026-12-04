@@ -254,6 +254,7 @@ export default function BootcampPurchaseDialog({
                                             alt="PhonePe পেমেন্ট QR কোড"
                                             width={200}
                                             height={202}
+                                            unoptimized
                                             className="h-[170px] w-auto object-contain sm:h-[200px]"
                                         />
                                     </div>

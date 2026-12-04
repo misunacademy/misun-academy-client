@@ -150,6 +150,7 @@ export function ManualPaymentForm({
                                             alt="PhonePe পেমেন্ট QR কোড"
                                             width={200}
                                             height={202}
+                                            unoptimized
                                             className="h-[150px] w-auto object-contain sm:h-[190px]"
                                         />
                                     </div>

@@ -8,6 +8,7 @@ export interface GrantAccessRequest {
   email: string;
   courseId: string;
   batchId: string;
+  reason: string;
 }
 
 export interface EnrollmentResponse {

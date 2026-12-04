@@ -8,6 +8,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 import DashboardPageContainer from "@/components/layout/DashboardPageContainer"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
@@ -25,6 +26,11 @@ const grantSchema = z.object({
   email: z.string().email("Enter a valid email address"),
   courseId: z.string().min(1, "Select a course"),
   batchId: z.string().min(1, "Select a batch"),
+  reason: z
+    .string()
+    .trim()
+    .min(1, "Enter a reason for granting access")
+    .max(500, "Reason must be 500 characters or fewer"),
 })
 
 type GrantFormValues = z.infer<typeof grantSchema>
@@ -55,7 +61,7 @@ const GrantCourseAccessPage = () => {
 
   const form = useForm<GrantFormValues>({
     resolver: zodResolver(grantSchema) as Resolver<GrantFormValues>,
-    defaultValues: { email: "", courseId: "", batchId: "" },
+    defaultValues: { email: "", courseId: "", batchId: "", reason: "" },
   })
 
   const watchedEmail = useWatch({ control: form.control, name: "email" })
@@ -103,6 +109,7 @@ const GrantCourseAccessPage = () => {
         email: pendingGrant.email.trim().toLowerCase(),
         courseId: pendingGrant.courseId,
         batchId: pendingGrant.batchId,
+        reason: pendingGrant.reason.trim(),
       }).unwrap()
 
       toast.success((result as { message?: string })?.message || "Access granted successfully.")
@@ -240,6 +247,27 @@ const GrantCourseAccessPage = () => {
                         <p className="text-sm font-medium text-destructive" role="alert">{form.formState.errors.batchId.message}</p>
                       )}
                     </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="grant-reason">Reason</Label>
+                    <Controller
+                      name="reason"
+                      control={form.control}
+                      render={({ field }) => (
+                        <Textarea
+                          id="grant-reason"
+                          placeholder="e.g. Paid via bank transfer, scholarship, staff member"
+                          rows={3}
+                          maxLength={500}
+                          {...field}
+                          aria-invalid={!!form.formState.errors.reason}
+                        />
+                      )}
+                    />
+                    {form.formState.errors.reason && (
+                      <p className="text-sm font-medium text-destructive" role="alert">{form.formState.errors.reason.message}</p>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between">

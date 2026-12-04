@@ -84,10 +84,10 @@ export function DigitalProductCheckoutDialog({
         selectedTab === 'sslcommerz' && bdtFree
             ? 'BDT'
             : selectedTab === 'phonepe' && inrFree
-              ? 'INR'
-              : bdtFree
-                ? 'BDT'
-                : 'INR';
+                ? 'INR'
+                : bdtFree
+                    ? 'BDT'
+                    : 'INR';
 
     const copyPhonePeNumber = () => {
         navigator.clipboard.writeText('9123944746');
@@ -223,11 +223,10 @@ export function DigitalProductCheckoutDialog({
                 </div>
                 {showDiscount && listPrice > 0 && (
                     <span
-                        className={`mt-0.5 inline-block rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                            currency === 'BDT'
+                        className={`mt-0.5 inline-block rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${currency === 'BDT'
                                 ? 'border-red-500/30 bg-red-500/15 text-red-400'
                                 : 'border-amber-500/30 bg-amber-500/15 text-amber-300'
-                        }`}
+                            }`}
                     >
                         {Math.round(((listPrice - amount) / listPrice) * 100).toLocaleString('bn')}% OFF
                     </span>
@@ -244,8 +243,8 @@ export function DigitalProductCheckoutDialog({
                     {freeProduct
                         ? 'এই প্রোডাক্টটি সম্পূর্ণ ফ্রি!'
                         : claimCurrency === 'BDT'
-                          ? 'বাংলাদেশের জন্য এই প্রোডাক্টটি ফ্রি!'
-                          : 'ভারতের জন্য এই প্রোডাক্টটি ফ্রি!'}
+                            ? 'বাংলাদেশের জন্য এই প্রোডাক্টটি ফ্রি!'
+                            : 'ভারতের জন্য এই প্রোডাক্টটি ফ্রি!'}
                 </p>
                 <p className="leading-relaxed">
                     কোনো পেমেন্ট ছাড়াই প্রোডাক্টটি সংগ্রহ করুন। ক্লেইম করার সাথে সাথেই
@@ -320,13 +319,12 @@ export function DigitalProductCheckoutDialog({
                                 <button
                                     type="button"
                                     onClick={() => setSelectedTab('sslcommerz')}
-                                    className={`flex flex-col items-center justify-center rounded-xl border p-4 text-center transition ${
-                                        selectedTab === 'sslcommerz'
+                                    className={`flex flex-col items-center justify-center rounded-xl border p-4 text-center transition ${selectedTab === 'sslcommerz'
                                             ? bdtFree
                                                 ? 'border-emerald-400 bg-emerald-500/10 shadow-[0_0_15px_rgba(16,185,129,0.15)]'
                                                 : 'border-[#ffd60a] bg-[#ffd60a]/10 shadow-[0_0_15px_rgba(255,214,10,0.15)]'
                                             : 'border-white/10 bg-white/[0.02] hover:border-white/20'
-                                    }`}
+                                        }`}
                                 >
                                     {bdtFree ? (
                                         <Gift className="h-6 w-6 text-emerald-400" />
@@ -342,11 +340,10 @@ export function DigitalProductCheckoutDialog({
                                             : `কার্ড / বিকাশ / নগদ (৳${bdtAmount.toLocaleString('bn')})`}
                                     </span>
                                     <span
-                                        className={`mt-1 rounded-full px-2 py-0.5 text-[9px] font-semibold ${
-                                            bdtFree
+                                        className={`mt-1 rounded-full px-2 py-0.5 text-[9px] font-semibold ${bdtFree
                                                 ? 'bg-emerald-500/20 text-emerald-300'
                                                 : 'bg-emerald-500/20 text-emerald-400'
-                                        }`}
+                                            }`}
                                     >
                                         {bdtFree ? 'ফ্রি ক্লেইম' : 'ইনস্ট্যান্ট এক্সেস'}
                                     </span>
@@ -355,13 +352,12 @@ export function DigitalProductCheckoutDialog({
                                 <button
                                     type="button"
                                     onClick={() => setSelectedTab('phonepe')}
-                                    className={`flex flex-col items-center justify-center rounded-xl border p-4 text-center transition ${
-                                        selectedTab === 'phonepe'
+                                    className={`flex flex-col items-center justify-center rounded-xl border p-4 text-center transition ${selectedTab === 'phonepe'
                                             ? inrFree
                                                 ? 'border-emerald-400 bg-emerald-500/10 shadow-[0_0_15px_rgba(16,185,129,0.15)]'
                                                 : 'border-purple-400 bg-purple-500/10 shadow-[0_0_15px_rgba(168,85,247,0.15)]'
                                             : 'border-white/10 bg-white/[0.02] hover:border-white/20'
-                                    }`}
+                                        }`}
                                 >
                                     {inrFree ? (
                                         <Gift className="h-6 w-6 text-emerald-400" />
@@ -374,20 +370,18 @@ export function DigitalProductCheckoutDialog({
                                         {inrFree ? 'ভারত (ফ্রি)' : 'ম্যানুয়াল পেমেন্ট'}
                                     </span>
                                     <span
-                                        className={`font-bangla text-[10px] ${
-                                            inrFree ? 'text-white/60' : 'text-amber-300'
-                                        }`}
+                                        className={`font-bangla text-[10px] ${inrFree ? 'text-white/60' : 'text-amber-300'
+                                            }`}
                                     >
                                         {inrFree
                                             ? 'কোনো পেমেন্ট লাগবে না'
                                             : `🇮🇳 ভারতীয়দের জন্য (₹${inrAmount.toLocaleString('bn')})`}
                                     </span>
                                     <span
-                                        className={`mt-1 rounded-full px-2 py-0.5 text-[9px] font-semibold ${
-                                            inrFree
+                                        className={`mt-1 rounded-full px-2 py-0.5 text-[9px] font-semibold ${inrFree
                                                 ? 'bg-emerald-500/20 text-emerald-300'
                                                 : 'bg-purple-500/20 text-purple-300'
-                                        }`}
+                                            }`}
                                     >
                                         {inrFree ? 'ফ্রি ক্লেইম' : 'PhonePe UPI'}
                                     </span>
@@ -456,6 +450,7 @@ export function DigitalProductCheckoutDialog({
                                             alt="PhonePe পেমেন্ট QR কোড"
                                             width={200}
                                             height={202}
+                                            unoptimized
                                             className="h-[170px] w-auto object-contain sm:h-[200px]"
                                         />
                                     </div>
